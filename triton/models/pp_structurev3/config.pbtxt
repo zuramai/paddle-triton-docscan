@@ -1,0 +1,40 @@
+name: "pp_structurev3"
+backend: "python"
+max_batch_size: 0
+
+input [
+  {
+    name: "file"
+    data_type: TYPE_UINT8
+    dims: [ -1 ]
+  }
+]
+
+output [
+  {
+    name: "markdown"
+    data_type: TYPE_UINT8
+    dims: [ -1 ]
+  },
+  {
+    name: "result"
+    data_type: TYPE_UINT8
+    dims: [ -1 ]
+  }
+]
+
+# Run the Python process on the GPU device so Triton's scheduler accounts for GPU
+# usage; the model itself selects CUDA via onnxruntime inside model.py.
+instance_group [
+  {
+    kind: KIND_GPU
+    count: 1
+    gpus: [ 0 ]
+    name: "pp_structurev3"
+  }
+]
+
+# NOTE: dynamic_batching is intentionally omitted (incompatible with max_batch_size: 0).
+# The Python backend still receives a list of requests in execute(); we process them
+# sequentially under a lock. To raise concurrency, increase instance_group.count or
+# scale out across more model instances / GPUs.

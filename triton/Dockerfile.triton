@@ -1,0 +1,19 @@
+# Triton Inference Server image with PaddleOCR PP-StructureV3 (Python backend, GPU).
+# Build & run:
+#   docker build -f triton/Dockerfile.triton -t ppocr-docscan-triton .
+#   docker run --gpus all -p 8000:8000 -p 8001:8001 -p 8002:8002 \
+#     -v "$PWD/triton/models:/models" \
+#     -e DEVICE=gpu:0 -e MODEL_TIER=tiny \
+#     ppocr-docscan-triton tritonserver --model-repository=/models
+FROM nvcr.io/nvidia/tritonserver:24.10-py3
+
+# PaddleOCR + PaddleX[ocr] + ONNX Runtime GPU (CUDA 12 wheels bundle the CUDA runtime).
+RUN pip install --no-cache-dir \
+        "paddleocr>=3.7" \
+        "paddlex[ocr]>=3.7,<3.8" \
+        "onnxruntime-gpu>=1.17" \
+        "Pillow>=10.0" \
+        "pypdfium2>=4.30"
+
+# Pre-create the model repository path used at runtime.
+RUN mkdir -p /models

@@ -1,0 +1,31 @@
+[project]
+name = "ppocr-docscan"
+version = "0.1.0"
+description = "Document-to-Markdown HTTP service powered by PaddleOCR PP-StructureV3 (ONNX Runtime, CPU/GPU)."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "paddleocr>=3.7",
+    "paddlex[ocr]>=3.7,<3.8",
+    "onnxruntime>=1.17",
+    "Pillow>=10.0",
+    "pypdfium2>=4.30",
+]
+
+[project.scripts]
+ppocr-docscan = "app.main:main"
+
+[project.optional-dependencies]
+gpu = ["onnxruntime-gpu>=1.17"]
+# HTTP client is in the base `tritonclient` wheel. For gRPC, also install
+# `tritonclient[all]` (Linux) which adds the grpc/shm extras.
+triton = ["tritonclient[http]>=2.44"]
+
+[tool.uv]
+package = true
+
+[tool.setuptools]
+packages = ["app"]
